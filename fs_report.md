@@ -1,0 +1,105 @@
+This file is a merged representation of the entire codebase, combined into a single document
+
+## Purpose
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+
+## File Format
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Multiple file entries, each consisting of:
+  a. A header with the file path (## File: path/to/file)
+  b. The full contents of the file in a code block or first three lines for files with .csv extensions
+
+## Usage Guidelines
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+
+## Notes
+- This file includes only .ipynb and .csv file contents in full or partial form
+- All other file types are represented only through the directory structure
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+
+# Directory Structure
+
+````
+./
+fs_report.md
+main.py
+winequality-red.csv
+````
+
+# Files
+
+## File: winequality-red.csv
+````
+"fixed acidity";"volatile acidity";"citric acid";"residual sugar";"chlorides";"free sulfur dioxide";"total sulfur dioxide";"density";"pH";"sulphates";"alcohol";"quality"
+7.4;0.7;0;1.9;0.076;11;34;0.9978;3.51;0.56;9.4;5
+7.8;0.88;0;2.6;0.098;25;67;0.9968;3.2;0.68;9.8;5
+````
+
+## File: main.py
+````
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Load dataset
+df = pd.read_csv("winequality-red.csv", sep=';')
+
+# 1. Compute mean alcohol for each quality score
+mean_alcohol_by_quality = df.groupby('quality')['alcohol'].mean().sort_index()
+
+# 2. Print exact data values for clarity before plotting
+print("Mean alcohol by quality:")
+for quality, mean_alc in mean_alcohol_by_quality.items():
+    print(f"  Quality {quality}: {mean_alc:.2f}% ABV")
+
+# 3. Create a bar chart
+plt.figure(figsize=(8, 5))
+sns.barplot(x=mean_alcohol_by_quality.index, 
+            y=mean_alcohol_by_quality.values, 
+            palette='viridis')
+plt.title('Mean Alcohol Content by Wine Quality')
+plt.xlabel('Quality Score')
+plt.ylabel('Mean Alcohol (% ABV)')
+plt.tight_layout()
+plt.show()
+
+# 4. Identify which quality has the highest mean alcohol
+best_quality = mean_alcohol_by_quality.idxmax()
+best_value = mean_alcohol_by_quality.max()
+print(f"\nQuality score with highest mean alcohol: {best_quality} ({best_value:.2f}% ABV)")
+
+# 5. Compare mean volatile acidity for low vs. high quality
+low_quality_va = df[df['quality'] <= 5]['volatile acidity'].mean()
+high_quality_va = df[df['quality'] >= 7]['volatile acidity'].mean()
+print("\nMean volatile acidity:")
+print(f"  Low quality (<=5): {low_quality_va:.3f}")
+print(f"  High quality (>=7): {high_quality_va:.3f}")
+
+# 6. Create a new binary feature 'high_quality'
+df['high_quality'] = (df['quality'] >= 7).astype(int)
+print(f"\nNew feature 'high_quality' added. Value counts:\n{df['high_quality'].value_counts()}")
+
+# 7. Prepare data and train a Random Forest classifier
+features = df.drop(columns=['quality', 'high_quality'])
+target = df['high_quality']
+X_train, X_test, y_train, y_test = train_test_split(features, target,
+                                                    test_size=0.2,
+                                                    random_state=42)
+model = RandomForestClassifier(random_state=42)
+model.fit(X_train, y_train)
+
+# 8. Evaluate model performance
+accuracy = model.score(X_test, y_test)
+print(f"\nModel accuracy on test set: {accuracy:.3f}")````
